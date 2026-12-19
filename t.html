@@ -1,0 +1,1010 @@
+
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VG_Silat Pro - Digital Scoring Pencak Silat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                        colors: {
+                            navy: { 950: '#050814', 900: '#0a0f24', 850: '#0e1530', 800: '#151e3d', 700: '#1f2b54' },
+                            gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        button { cursor: pointer; touch-action: manipulation; }
+        body { background-color: #050814; color: #f1f5f9; overflow-x: hidden; transition: background-color 0.2s ease, color 0.2s ease; }
+        html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
+        html:not(.dark) #mainWrapper { background-color: #f1f5f9; background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px); }
+        html:not(.dark) header { background-color: rgba(255, 255, 255, 0.94); border-color: #e2e8f0; }
+        html:not(.dark) aside#sidebar { background-color: #ffffff; border-color: #e2e8f0; }
+        html:not(.dark) .text-white { color: #0f172a !important; }
+        html:not(.dark) .bg-navy-950,
+        html:not(.dark) .bg-navy-900,
+        html:not(.dark) .bg-navy-900\/90,
+        html:not(.dark) .bg-navy-950\/80,
+        html:not(.dark) .bg-navy-950\/40 { background-color: #ffffff !important; }
+        html:not(.dark) .bg-navy-800,
+        html:not(.dark) .bg-navy-800\/90 { background-color: #f1f5f9 !important; color: #0f172a !important; }
+        html:not(.dark) .border-slate-800,
+        html:not(.dark) .border-slate-700 { border-color: #cbd5e1 !important; }
+        html:not(.dark) .text-slate-200,
+        html:not(.dark) .text-slate-300 { color: #334155 !important; }
+        html:not(.dark) .text-slate-400 { color: #64748b !important; }
+        html:not(.dark) .bg-blue-600.text-white,
+        html:not(.dark) .bg-blue-700.text-white,
+        html:not(.dark) .bg-red-600.text-white,
+        html:not(.dark) .bg-red-700.text-white { color: #ffffff !important; }
+        .menu-item-active { background: linear-gradient(90deg, rgba(245, 158, 11, 0.16) 0%, rgba(21, 30, 61, 0.6) 100%); border-left: 3px solid #f59e0b; }
+        .menu-item-inactive { border-left: 3px solid transparent; }
+        .bg-grid-pattern { background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px); background-size: 28px 28px; }
+        .hidden-overlay { display: none !important; pointer-events: none !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-gold-500 selection:text-navy-950">
+
+    <!-- Backdrop Overlay -->
+    <div id="sidebarOverlay" onclick="window.toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden hidden-overlay"></div>
+
+    <!-- SIDEBAR MENU UTAMA -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-navy-900 border-r border-slate-800/80 z-50 flex flex-col transform transition-transform duration-300 ease-in-out shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800/70">
+            <span class="text-xs font-extrabold tracking-[0.2em] text-gold-400 uppercase">MENU</span>
+            <button type="button" onclick="window.toggleSidebar(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800" title="Tutup Menu">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 py-3 overflow-y-auto space-y-1">
+            <button type="button" onclick="window.selectMenu('home')" id="nav-home" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="home" class="w-5 h-5 text-gold-400"></i><span>Beranda</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('var')" id="nav-var" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="video" class="w-5 h-5 text-gold-400"></i><span>VAR</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('tv')" id="nav-tv" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="tv" class="w-5 h-5 text-gold-400"></i><span>Layar TV</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('dewan')" id="nav-dewan" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="scale" class="w-5 h-5 text-gold-400"></i><span>Dewan / KP</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('juri')" id="nav-juri" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="gamepad-2" class="w-5 h-5 text-gold-400"></i><span>Juri Tanding</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('timer')" id="nav-timer" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="timer" class="w-5 h-5 text-gold-400"></i><span>Timer</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('sekretaris')" id="nav-sekretaris" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="folder-kanban" class="w-5 h-5 text-gold-400"></i><span>Sekretaris (Tanding & TGR)</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('monitor')" id="nav-monitor" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="layers" class="w-5 h-5 text-gold-400"></i><span>Monitor Gelanggang</span></div>
+            </button>
+
+            <div class="px-5 pt-4 pb-1">
+                <span class="text-[10px] font-extrabold tracking-[0.2em] text-slate-500 uppercase">Kategori TGR (Seni)</span>
+            </div>
+            <button type="button" onclick="window.selectMenu('tgr_juri')" id="nav-tgr_juri" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="users" class="w-5 h-5 text-gold-400"></i><span>6 Juri TGR</span></div>
+            </button>
+            <button type="button" onclick="window.selectMenu('tgr_tv')" id="nav-tgr_tv" class="menu-btn w-full flex items-center justify-between px-5 py-3 text-sm font-medium text-slate-200 hover:bg-navy-800/60 menu-item-inactive">
+                <div class="flex items-center gap-3.5"><i data-lucide="monitor-play" class="w-5 h-5 text-gold-400"></i><span>Layar TV TGR</span></div>
+            </button>
+        </nav>
+
+        <div class="p-5 border-t border-slate-800/70 bg-navy-950/40">
+            <div class="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase mb-3">
+                <i data-lucide="hexagon" class="w-3.5 h-3.5 text-gold-400"></i>
+                <span>Gelanggang Terpilih</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="window.selectArena('GELANGGANG A')" id="arena-a" class="arena-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide bg-gold-400 text-navy-950">GELANGGANG A</button>
+                <button type="button" onclick="window.selectArena('GELANGGANG B')" id="arena-b" class="arena-pill px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-navy-800 text-slate-300 border border-slate-700/60">B</button>
+                <button type="button" onclick="window.selectArena('GELANGGANG C')" id="arena-c" class="arena-pill px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-navy-800 text-slate-300 border border-slate-700/60">C</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div id="mainWrapper" class="flex-1 flex flex-col min-h-screen transition-all duration-300 lg:pl-72 bg-navy-950 bg-grid-pattern">
+        <header class="sticky top-0 z-30 h-16 px-4 sm:px-6 bg-navy-900/90 backdrop-blur-md border-b border-slate-800/70 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="window.toggleSidebar()" class="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-700/60" title="Buka/Tutup Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="window.selectMenu('home')" class="flex items-center gap-2.5 text-left">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
+                        <span class="text-navy-950 font-black text-sm">VG</span>
+                    </div>
+                    <div class="hidden sm:block leading-tight">
+                        <div class="text-sm font-extrabold tracking-wide text-white">VG_Silat <span class="text-gold-400">Pro</span></div>
+                        <div id="headerSyncDot" class="text-[10px] text-amber-400 font-medium flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> RTDB Ready
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 py-1">
+                <button type="button" onclick="window.openConnectModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-blue-500/40 text-xs font-medium text-blue-300 whitespace-nowrap">
+                    <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Koneksi RTDB / Multi-HP</span>
+                </button>
+                <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-700/40 text-xs font-medium text-emerald-400 whitespace-nowrap">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="headerArenaLabel">GELANGGANG A</span>
+                </div>
+                <button type="button" onclick="window.toggleTheme()" id="themeToggleBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/70 text-xs font-medium text-gold-400 whitespace-nowrap">
+                    <i data-lucide="sun" id="themeIcon" class="w-3.5 h-3.5"></i>
+                    <span id="themeLabel" class="hidden sm:inline">Dark</span>
+                </button>
+                <button type="button" onclick="window.toggleFullscreen()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-700/70 text-xs font-medium text-slate-200 whitespace-nowrap">
+                    <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Layar Penuh</span>
+                </button>
+            </div>
+        </header>
+
+        <main id="contentArea" class="flex-1 p-4 sm:p-6 lg:p-8 flex flex-col"></main>
+    </div>
+
+    <!-- Modal Koneksi Multi-Perangkat (Firebase RTDB REST API) -->
+    <div id="connectModal" class="fixed inset-0 z-50 items-center justify-center bg-black/75 backdrop-blur-sm p-4 hidden-overlay">
+        <div class="bg-navy-900 border border-gold-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center">
+                        <i data-lucide="wifi" class="w-5 h-5 text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Koneksi Firebase RTDB</h3>
+                        <p class="text-[11px] text-slate-400">Sinkronisasi real-time lintas HP & Laptop</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeConnectModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="bg-navy-950/80 border border-slate-800 rounded-2xl p-4 mb-4 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Status Sinkronisasi:</span>
+                    <span id="syncStatusBadge" class="text-amber-400 font-bold">MENGHUBUNGKAN...</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Kode Gelanggang:</span>
+                    <span id="roomCodeLabel" class="font-mono font-bold text-gold-400 bg-gold-500/10 px-2.5 py-1 rounded-lg border border-gold-500/30">VG-A</span>
+                </div>
+                <div class="pt-2 border-t border-slate-800">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Base URL Firebase RTDB</label>
+                    <input id="rtdbUrlInput" type="text" class="w-full px-3 py-2 rounded-xl bg-navy-900 border border-slate-700 text-[11px] text-slate-200 font-mono">
+                    <div class="flex gap-2 mt-2">
+                        <button type="button" onclick="window.saveRtdbUrl()" class="flex-1 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-xs">Simpan & Hubungkan</button>
+                        <button type="button" onclick="window.testRtdbConnection()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs">Tes Koneksi</button>
+                    </div>
+                    <div id="rtdbTestResult" class="text-[11px] text-slate-300 mt-2 font-mono"></div>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1.5">Tautan Koneksi Perangkat</label>
+                <div class="flex gap-2">
+                    <input id="shareLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs text-slate-200 font-mono">
+                    <button type="button" onclick="window.copyShareLink()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-xs">Salin</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-slate-800">
+                <button type="button" onclick="window.openNewRoleTab('sekretaris')" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-200">1. Bagan & Jadwal</button>
+                <button type="button" onclick="window.openNewRoleTab('timer')" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-200">2. Timer</button>
+                <button type="button" onclick="window.openNewRoleTab('dewan')" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-200">3. Dewan / KP</button>
+                <button type="button" onclick="window.openNewRoleTab('juri')" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-200">4. Juri Tanding</button>
+                <button type="button" onclick="window.openNewRoleTab('tgr_juri')" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-200">4. 6 Juri TGR</button>
+                <button type="button" onclick="window.openNewRoleTab('tv')" class="px-3 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-semibold text-slate-200">5. Layar Display</button>
+                <button type="button" onclick="window.openNewRoleTab('tgr_tv')" class="col-span-2 px-3 py-2 rounded-xl bg-gold-500/15 border border-gold-500/40 text-xs font-bold text-gold-300">5. Layar Display TGR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-navy-800 border border-gold-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+            <i data-lucide="info" class="w-4 h-4 text-gold-400"></i>
+            <span id="toastMessage">Pesan sistem</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const DEFAULT_RTDB_URL = 'https://scoring-pencak-silat-485a2-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+            function safeIcons() {
+                try {
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                        window.lucide.createIcons();
+                    }
+                } catch (e) {}
+            }
+
+            window.state = {
+                activeMenu: 'home',
+                sekretarisTab: 'tanding',
+                selectedArena: 'GELANGGANG A',
+                rtdbBaseUrl: (function() {
+                    try { return localStorage.getItem('vg_silat_rtdb_url') || DEFAULT_RTDB_URL; } catch (e) { return DEFAULT_RTDB_URL; }
+                })(),
+                eventName: 'VG_SILAT PRO CHAMPIONSHIP 2026',
+                eventSubtitle: 'DIGITAL SCORING PENCAK SILAT',
+                sidebarOpen: window.innerWidth >= 1024,
+                matchNumber: 1,
+                matchClass: 'KELAS A DEWASA PUTRA',
+                matchPhase: 'PENYISIHAN',
+                blueName: 'ANDIKA',
+                blueContingent: 'TAPANULI SELATAN',
+                blueLogo: '',
+                redName: 'RAMADHANI',
+                redContingent: 'LABUHAN BATU',
+                redLogo: '',
+                eventLogo: '',
+                matches: [
+                    { no: 1, kelas: 'KELAS A DEWASA PUTRA', babak: 'PENYISIHAN', blueName: 'ANDIKA', blueContingent: 'TAPANULI SELATAN', blueLogo: '', redName: 'RAMADHANI', redContingent: 'LABUHAN BATU', redLogo: '', status: 'Aktif' }
+                ],
+                scoreBlue: 0,
+                scoreRed: 0,
+                dropBlue: 0,
+                dropRed: 0,
+                round: 1,
+                timerSeconds: 120,
+                timerRunning: false,
+                timerInterval: null,
+                verification: { active: false, type: '', corner: '', message: '', votingOpen: false, votes: { j1: null, j2: null, j3: null } },
+                selectedTandingJudge: 1,
+                tgrSelectedJudge: 0,
+                tgrActiveParticipantIdx: 0,
+                auditLogs: [
+                    { time: new Date().toLocaleTimeString('id-ID'), actor: 'SISTEM', corner: '-', action: 'Sesi monitoring diaktifkan', status: 'OK' }
+                ],
+                deviceHealth: [
+                    { id: 'J1', name: 'Tablet Juri 1', status: 'ONLINE', battery: 92, ping: 14 },
+                    { id: 'J2', name: 'Tablet Juri 2', status: 'ONLINE', battery: 88, ping: 18 },
+                    { id: 'J3', name: 'Tablet Juri 3', status: 'ONLINE', battery: 76, ping: 22 },
+                    { id: 'DWN', name: 'Laptop Dewan / KP', status: 'ONLINE', battery: 100, ping: 9 },
+                    { id: 'TMR', name: 'Perangkat Timer', status: 'ONLINE', battery: 95, ping: 11 },
+                    { id: 'TV', name: 'Layar Display TV', status: 'ONLINE', battery: 100, ping: 8 }
+                ],
+                tgrParticipants: [
+                    {
+                        noUndian: 1, nama: 'SITI AMINAH', kontingen: 'KOTA JEPARA', kategori: 'TUNGGAL', babak: 'FINAL', penalty: 0.00,
+                        judges: [
+                            { wrong: 0, stamina: 0.05 }, { wrong: 1, stamina: 0.06 }, { wrong: 0, stamina: 0.04 },
+                            { wrong: 2, stamina: 0.05 }, { wrong: 1, stamina: 0.05 }, { wrong: 0, stamina: 0.06 }
+                        ]
+                    },
+                    {
+                        noUndian: 2, nama: 'BUDI SANTOSO', kontingen: 'KUDUS', kategori: 'TUNGGAL', babak: 'FINAL', penalty: 0.00,
+                        judges: [
+                            { wrong: 2, stamina: 0.04 }, { wrong: 1, stamina: 0.05 }, { wrong: 1, stamina: 0.05 },
+                            { wrong: 0, stamina: 0.06 }, { wrong: 3, stamina: 0.04 }, { wrong: 1, stamina: 0.05 }
+                        ]
+                    }
+                ]
+            };
+
+            const state = window.state;
+            let syncChannel = null;
+            try {
+                if (typeof BroadcastChannel !== 'undefined') syncChannel = new BroadcastChannel('vg_silat_pro_sync');
+            } catch (e) {}
+
+            let pollInterval = null;
+            let sseSource = null;
+            let lastRemoteTimestamp = 0;
+
+            function getArenaKey() {
+                return state.selectedArena.replace(/\s+/g, '_').toUpperCase();
+            }
+
+            function getRtdbEndpoint() {
+                const base = (state.rtdbBaseUrl || DEFAULT_RTDB_URL).replace(/\/+$/, '');
+                return base + '/vg_silat_arenas/' + getArenaKey() + '.json';
+            }
+
+            function setSyncStatus(status, text) {
+                const badge = document.getElementById('syncStatusBadge');
+                const dot = document.getElementById('headerSyncDot');
+                if (badge) {
+                    badge.textContent = text;
+                    badge.className = status === 'ok' ? 'text-emerald-400 font-bold' : status === 'err' ? 'text-red-400 font-bold' : 'text-amber-400 font-bold';
+                }
+                if (dot) {
+                    const color = status === 'ok' ? 'emerald' : status === 'err' ? 'red' : 'amber';
+                    dot.className = 'text-[10px] text-' + color + '-400 font-medium flex items-center gap-1';
+                    dot.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-' + color + '-400 animate-pulse"></span> ' + text;
+                }
+            }
+
+            function getSyncPayload() {
+                return {
+                    selectedArena: state.selectedArena, eventName: state.eventName, eventSubtitle: state.eventSubtitle,
+                    eventLogo: state.eventLogo, matchNumber: state.matchNumber, matchClass: state.matchClass,
+                    matchPhase: state.matchPhase, blueName: state.blueName, blueContingent: state.blueContingent, blueLogo: state.blueLogo,
+                    redName: state.redName, redContingent: state.redContingent, redLogo: state.redLogo, matches: state.matches,
+                    scoreBlue: state.scoreBlue, scoreRed: state.scoreRed, dropBlue: state.dropBlue, dropRed: state.dropRed, round: state.round,
+                    timerSeconds: state.timerSeconds, verification: state.verification,
+                    auditLogs: state.auditLogs, deviceHealth: state.deviceHealth,
+                    tgrActiveParticipantIdx: state.tgrActiveParticipantIdx, tgrParticipants: state.tgrParticipants,
+                    _updatedAt: Date.now()
+                };
+            }
+
+            function applyRemotePayload(data) {
+                if (!data || typeof data !== 'object') return;
+                if (data._updatedAt && data._updatedAt <= lastRemoteTimestamp) return;
+                lastRemoteTimestamp = data._updatedAt || Date.now();
+                Object.keys(data).forEach(function(k) {
+                    if (k !== '_updatedAt') state[k] = data[k];
+                });
+                window.renderContent();
+            }
+
+            function broadcastState() {
+                const payload = getSyncPayload();
+                lastRemoteTimestamp = payload._updatedAt;
+                try { if (syncChannel) syncChannel.postMessage({ type: 'STATE_UPDATE', payload: payload }); } catch (e) {}
+                try {
+                    fetch(getRtdbEndpoint(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }).then(function(res) {
+                        if (res.ok) setSyncStatus('ok', 'TERHUBUNG RTDB');
+                        else setSyncStatus('err', 'GAGAL / CEK RULES (' + res.status + ')');
+                    }).catch(function() {
+                        setSyncStatus('err', 'MODE LOKAL (OFFLINE)');
+                    });
+                } catch (e) {}
+            }
+
+            function startRtdbListener() {
+                if (pollInterval) clearInterval(pollInterval);
+                if (sseSource) { try { sseSource.close(); } catch (e) {} sseSource = null; }
+                setSyncStatus('loading', 'MENGHUBUNGKAN...');
+                const url = getRtdbEndpoint();
+
+                fetch(url).then(function(res) {
+                    if (res.ok) {
+                        setSyncStatus('ok', 'TERHUBUNG RTDB');
+                        return res.json();
+                    } else {
+                        setSyncStatus('err', 'GAGAL / CEK RULES (' + res.status + ')');
+                        return null;
+                    }
+                }).then(function(data) {
+                    if (data) applyRemotePayload(data);
+                }).catch(function() {
+                    setSyncStatus('err', 'MODE LOKAL (OFFLINE)');
+                });
+
+                try {
+                    if (typeof EventSource !== 'undefined') {
+                        sseSource = new EventSource(url);
+                        sseSource.addEventListener('put', function(e) {
+                            try {
+                                const msg = JSON.parse(e.data);
+                                if (msg && msg.path === '/' && msg.data) applyRemotePayload(msg.data);
+                            } catch (err) {}
+                        });
+                        sseSource.onerror = function() {};
+                    }
+                } catch (e) {}
+
+                pollInterval = setInterval(function() {
+                    fetch(url).then(function(res) {
+                        if (!res.ok) return null;
+                        setSyncStatus('ok', 'TERHUBUNG RTDB');
+                        return res.json();
+                    }).then(function(data) {
+                        if (data) applyRemotePayload(data);
+                    }).catch(function() {});
+                }, 1000);
+            }
+
+            if (syncChannel) {
+                syncChannel.onmessage = function(e) {
+                    if (e.data && e.data.type === 'STATE_UPDATE') applyRemotePayload(e.data.payload);
+                };
+            }
+
+            window.toggleSidebar = function(forceState) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                const wrapper = document.getElementById('mainWrapper');
+                state.sidebarOpen = typeof forceState === 'boolean' ? forceState : !state.sidebarOpen;
+                if (state.sidebarOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    if (window.innerWidth < 1024) overlay.classList.remove('hidden-overlay');
+                    if (window.innerWidth >= 1024) wrapper.classList.add('lg:pl-72');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden-overlay');
+                    wrapper.classList.remove('lg:pl-72');
+                }
+            };
+
+            window.selectArena = function(arenaName) {
+                state.selectedArena = arenaName;
+                const lbl = document.getElementById('headerArenaLabel');
+                if (lbl) lbl.textContent = arenaName;
+                const pills = { 'GELANGGANG A': { id: 'arena-a', label: 'GELANGGANG A' }, 'GELANGGANG B': { id: 'arena-b', label: 'B' }, 'GELANGGANG C': { id: 'arena-c', label: 'C' } };
+                Object.keys(pills).forEach(function(key) {
+                    const el = document.getElementById(pills[key].id);
+                    if (!el) return;
+                    if (key === arenaName) {
+                        el.className = 'arena-pill px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide bg-gold-400 text-navy-950';
+                        el.textContent = key;
+                    } else {
+                        el.className = 'arena-pill px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-navy-800 text-slate-300 border border-slate-700/60';
+                        el.textContent = pills[key].label;
+                    }
+                });
+                startRtdbListener();
+                window.showToast('Berpindah ke ' + arenaName);
+                window.renderContent();
+            };
+
+            window.selectMenu = function(menuKey) {
+                state.activeMenu = menuKey;
+                document.querySelectorAll('.menu-btn').forEach(function(btn) {
+                    btn.classList.remove('menu-item-active', 'text-white', 'font-semibold');
+                    btn.classList.add('menu-item-inactive', 'text-slate-200', 'font-medium');
+                });
+                const activeBtn = document.getElementById('nav-' + menuKey);
+                if (activeBtn) {
+                    activeBtn.classList.remove('menu-item-inactive', 'text-slate-200', 'font-medium');
+                    activeBtn.classList.add('menu-item-active', 'text-white', 'font-semibold');
+                }
+                if (window.innerWidth < 1024 && menuKey !== 'home') window.toggleSidebar(false);
+                window.renderContent();
+            };
+
+            function formatTime(sec) {
+                return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+            }
+
+            function addAuditLog(actor, corner, action, status) {
+                if (!state.auditLogs) state.auditLogs = [];
+                state.auditLogs.unshift({ time: new Date().toLocaleTimeString('id-ID'), actor: actor, corner: corner, action: action, status: status || 'OK' });
+                if (state.auditLogs.length > 200) state.auditLogs.pop();
+            }
+
+            window.addScore = function(corner, delta) {
+                if (corner === 'blue') state.scoreBlue = Math.max(0, state.scoreBlue + delta);
+                else state.scoreRed = Math.max(0, state.scoreRed + delta);
+                addAuditLog(state.activeMenu === 'juri' ? 'JURI ' + state.selectedTandingJudge : 'DEWAN / KP', corner === 'blue' ? 'BIRU' : 'MERAH', delta > 0 ? '+' + delta : String(delta));
+                window.showToast((corner === 'blue' ? 'BIRU ' : 'MERAH ') + (delta > 0 ? '+' + delta : delta));
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.addDrop = function(corner, countDelta) {
+                const label = corner === 'blue' ? 'BIRU' : 'MERAH';
+                if (corner === 'blue') {
+                    if (countDelta < 0 && state.dropBlue <= 0) return;
+                    state.dropBlue = Math.max(0, state.dropBlue + countDelta);
+                    state.scoreBlue = Math.max(0, state.scoreBlue + (countDelta * 3));
+                } else {
+                    if (countDelta < 0 && state.dropRed <= 0) return;
+                    state.dropRed = Math.max(0, state.dropRed + countDelta);
+                    state.scoreRed = Math.max(0, state.scoreRed + (countDelta * 3));
+                }
+                addAuditLog('DEWAN / KP', label, countDelta > 0 ? 'Jatuhan Sah (+3)' : 'Batal Jatuhan (-3)');
+                window.showToast(label + ': ' + (countDelta > 0 ? 'Jatuhan +3' : 'Batal Jatuhan -3'));
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.addPenalty = function(corner, minusPoints, labelName) {
+                const label = corner === 'blue' ? 'BIRU' : 'MERAH';
+                if (minusPoints > 0) {
+                    if (corner === 'blue') state.scoreBlue = Math.max(0, state.scoreBlue - minusPoints);
+                    else state.scoreRed = Math.max(0, state.scoreRed - minusPoints);
+                }
+                addAuditLog('DEWAN / KP', label, labelName + (minusPoints > 0 ? ' (-' + minusPoints + ')' : ''));
+                window.showToast(label + ': ' + labelName);
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.requestJudgeVerification = function(type) {
+                state.verification = { active: true, type: type, corner: 'INVALID', message: 'MENUNGGU VOTING 3 JURI...', votingOpen: true, votes: { j1: null, j2: null, j3: null } };
+                window.showToast('Voting ' + type + ' dikirim ke 3 Juri!');
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.submitJudgeVote = function(choice) {
+                if (!state.verification) return;
+                state.verification.votes['j' + state.selectedTandingJudge] = choice;
+                const vals = Object.values(state.verification.votes);
+                if (vals.filter(function(v){return v==='BIRU';}).length >= 2) { state.verification.corner = 'BIRU'; state.verification.message = state.verification.type + ' SAH BIRU'; }
+                else if (vals.filter(function(v){return v==='MERAH';}).length >= 2) { state.verification.corner = 'MERAH'; state.verification.message = state.verification.type + ' SAH MERAH'; }
+                else if (vals.filter(function(v){return v==='INVALID';}).length >= 2) { state.verification.corner = 'INVALID'; state.verification.message = state.verification.type + ' TIDAK SAH'; }
+                if (vals.every(function(v){return v!==null;})) state.verification.votingOpen = false;
+                window.showToast('Suara J' + state.selectedTandingJudge + ': ' + choice);
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.clearVerification = function() {
+                state.verification = { active: false, type: '', corner: '', message: '', votingOpen: false, votes: { j1: null, j2: null, j3: null } };
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.toggleTimer = function() {
+                if (state.timerRunning) {
+                    clearInterval(state.timerInterval);
+                    state.timerRunning = false;
+                } else {
+                    state.timerRunning = true;
+                    state.timerInterval = setInterval(function() {
+                        if (state.timerSeconds > 0) {
+                            state.timerSeconds--;
+                            const el = document.getElementById('tvTimer');
+                            if (el) el.textContent = formatTime(state.timerSeconds);
+                            broadcastState();
+                        } else {
+                            clearInterval(state.timerInterval);
+                            state.timerRunning = false;
+                            window.showToast('Waktu Selesai!');
+                            window.renderContent();
+                        }
+                    }, 1000);
+                }
+                window.renderContent();
+            };
+
+            window.resetTimer = function() {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+                state.timerSeconds = 120;
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.nextRound = function() {
+                state.round = state.round >= 3 ? 1 : state.round + 1;
+                window.resetTimer();
+            };
+
+            window.handleUpdateEventInfo = function(e) {
+                if (e && e.preventDefault) e.preventDefault();
+                state.eventName = (document.getElementById('inputEventName').value || state.eventName).trim().toUpperCase();
+                state.eventSubtitle = (document.getElementById('inputEventSubtitle').value || state.eventSubtitle).trim().toUpperCase();
+                window.showToast('Nama event disimpan!');
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.handleAddMatch = function(e) {
+                if (e && e.preventDefault) e.preventDefault();
+                state.matches.push({
+                    no: parseInt(document.getElementById('inputMatchNo').value, 10) || (state.matches.length + 1),
+                    kelas: document.getElementById('inputMatchClass').value.trim().toUpperCase(),
+                    babak: document.getElementById('inputMatchPhase').value,
+                    blueName: document.getElementById('inputBlueName').value.trim().toUpperCase(),
+                    blueContingent: document.getElementById('inputBlueContingent').value.trim().toUpperCase(),
+                    redName: document.getElementById('inputRedName').value.trim().toUpperCase(),
+                    redContingent: document.getElementById('inputRedContingent').value.trim().toUpperCase(),
+                    status: 'Menunggu'
+                });
+                broadcastState();
+                window.renderContent();
+            };
+
+            window.activateMatch = function(i) {
+                const m = state.matches[i]; if (!m) return;
+                state.matches.forEach(function(item, idx) {
+                    if (idx === i) item.status = 'Aktif';
+                    else if (item.status === 'Aktif') item.status = 'Menunggu';
+                });
+                state.matchNumber = m.no; state.matchClass = m.kelas; state.matchPhase = m.babak;
+                state.blueName = m.blueName; state.blueContingent = m.blueContingent;
+                state.redName = m.redName; state.redContingent = m.redContingent;
+                state.scoreBlue = 0; state.scoreRed = 0; state.dropBlue = 0; state.dropRed = 0; state.round = 1;
+                window.resetTimer();
+                window.showToast('Partai #' + m.no + ' DIAKTIFKAN!');
+            };
+
+            window.completeAndNextMatch = function() {
+                const currentIdx = state.matches.findIndex(function(m){return m.no === state.matchNumber;});
+                if (currentIdx !== -1) state.matches[currentIdx].status = 'Selesai';
+                const nextIdx = state.matches.findIndex(function(m){return m.status !== 'Selesai';});
+                if (nextIdx !== -1) window.activateMatch(nextIdx);
+                else { window.showToast('Semua partai selesai!'); broadcastState(); window.renderContent(); }
+            };
+
+            function calculateTgrStats(p) {
+                const scores = p.judges.map(function(j){return 9.90 - (j.wrong * 0.01) + j.stamina;});
+                const sorted = scores.slice().sort(function(a,b){return a - b;});
+                const median = (sorted[2] + sorted[3]) / 2;
+                return { scores: scores, median: median, finalScore: Math.max(0, median - p.penalty) };
+            }
+
+            window.selectTgrJudge = function(idx) { state.tgrSelectedJudge = idx; window.renderContent(); };
+            window.selectTgrParticipant = function(idx) { state.tgrActiveParticipantIdx = idx; broadcastState(); window.renderContent(); };
+            window.updateTgrWrong = function(d) {
+                const j = state.tgrParticipants[state.tgrActiveParticipantIdx].judges[state.tgrSelectedJudge];
+                j.wrong = Math.max(0, j.wrong + d);
+                broadcastState(); window.renderContent();
+            };
+            window.setTgrStamina = function(v) {
+                state.tgrParticipants[state.tgrActiveParticipantIdx].judges[state.tgrSelectedJudge].stamina = v;
+                broadcastState(); window.renderContent();
+            };
+            window.resetTgrJudge = function() {
+                state.tgrParticipants[state.tgrActiveParticipantIdx].judges[state.tgrSelectedJudge] = { wrong: 0, stamina: 0.05 };
+                broadcastState(); window.renderContent();
+            };
+            window.addTgrPenalty = function(amt, rsn) {
+                const p = state.tgrParticipants[state.tgrActiveParticipantIdx];
+                p.penalty = Math.max(0, Number((p.penalty + amt).toFixed(2)));
+                window.showToast('Penalti: ' + rsn);
+                broadcastState(); window.renderContent();
+            };
+            window.resetTgrPenalty = function() {
+                state.tgrParticipants[state.tgrActiveParticipantIdx].penalty = 0.00;
+                broadcastState(); window.renderContent();
+            };
+            window.handleAddTgrParticipant = function(e) {
+                if (e && e.preventDefault) e.preventDefault();
+                state.tgrParticipants.push({
+                    noUndian: state.tgrParticipants.length + 1,
+                    nama: document.getElementById('tgrInputNama').value.trim().toUpperCase(),
+                    kontingen: document.getElementById('tgrInputKontingen').value.trim().toUpperCase(),
+                    kategori: document.getElementById('tgrInputKat').value,
+                    babak: 'FINAL', penalty: 0.00,
+                    judges: Array.from({ length: 6 }, function(){return { wrong: 0, stamina: 0.05 };})
+                });
+                broadcastState(); window.renderContent();
+            };
+
+            window.openConnectModal = function() {
+                const url = new URL(window.location.href);
+                url.searchParams.set('arena', state.selectedArena);
+                document.getElementById('shareLinkInput').value = url.toString();
+                document.getElementById('roomCodeLabel').textContent = state.selectedArena.replace('GELANGGANG ', 'VG-');
+                document.getElementById('rtdbUrlInput').value = state.rtdbBaseUrl;
+                const modal = document.getElementById('connectModal');
+                modal.classList.remove('hidden-overlay');
+                modal.classList.add('flex');
+                safeIcons();
+            };
+
+            window.closeConnectModal = function() {
+                const modal = document.getElementById('connectModal');
+                modal.classList.add('hidden-overlay');
+                modal.classList.remove('flex');
+            };
+
+            window.saveRtdbUrl = function() {
+                const val = (document.getElementById('rtdbUrlInput').value || '').trim().replace(/\/+$/, '');
+                if (!val) return window.showToast('URL RTDB tidak boleh kosong!');
+                state.rtdbBaseUrl = val;
+                try { localStorage.setItem('vg_silat_rtdb_url', val); } catch (e) {}
+                startRtdbListener();
+                window.showToast('URL RTDB disimpan & dihubungkan!');
+            };
+
+            window.testRtdbConnection = function() {
+                const out = document.getElementById('rtdbTestResult');
+                if (out) out.textContent = 'Menguji GET ke Firebase RTDB...';
+                const testUrl = getRtdbEndpoint();
+                fetch(testUrl).then(function(res) {
+                    if (out) out.textContent = 'HTTP ' + res.status + ' ' + res.statusText + (res.ok ? ' (OK - Terhubung!)' : ' (Cek Firebase Rules)');
+                    if (res.ok) setSyncStatus('ok', 'TERHUBUNG RTDB');
+                    else setSyncStatus('err', 'GAGAL (' + res.status + ')');
+                }).catch(function(err) {
+                    if (out) out.textContent = 'Gagal jaringan: ' + (err.message || 'Offline');
+                });
+            };
+
+            window.copyShareLink = function() {
+                const input = document.getElementById('shareLinkInput');
+                input.select(); input.setSelectionRange(0, 99999);
+                try { document.execCommand('copy'); } catch (e) {}
+                window.showToast('Tautan disalin!');
+            };
+
+            window.openNewRoleTab = function(role) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('role', role);
+                url.searchParams.set('arena', state.selectedArena);
+                window.open(url.toString(), '_blank');
+            };
+
+            window.toggleFullscreen = function() {
+                try {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function(){});
+                    else document.exitFullscreen();
+                } catch (e) {}
+            };
+
+            window.toggleTheme = function() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                const label = document.getElementById('themeLabel');
+                const icon = document.getElementById('themeIcon');
+                if (label) label.textContent = isDark ? 'Dark' : 'White';
+                if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                safeIcons();
+                window.showToast(isDark ? 'Mode layar: Dark' : 'Mode layar: White');
+            };
+
+            window.exportAuditLogs = function() {
+                const text = (state.auditLogs || []).map(function(l){return '[' + l.time + '] ' + l.actor + ' | ' + l.corner + ' | ' + l.action;}).join('\n');
+                const ta = document.createElement('textarea');
+                ta.value = text || 'Tidak ada log.';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+                window.showToast('Log audit disalin!');
+            };
+
+            window.clearAuditLogs = function() {
+                state.auditLogs = [];
+                addAuditLog('OPERATOR IT', '-', 'Log dibersihkan');
+                broadcastState(); window.renderContent();
+            };
+
+            let toastTimeout;
+            window.showToast = function(msg) {
+                const t = document.getElementById('toast');
+                const m = document.getElementById('toastMessage');
+                if (!t || !m) return;
+                m.textContent = msg;
+                t.classList.remove('translate-y-24', 'opacity-0');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(function() { t.classList.add('translate-y-24', 'opacity-0'); }, 2200);
+            };
+
+            window.renderContent = function() {
+                const c = document.getElementById('contentArea');
+                if (!c) return;
+
+                if (state.activeMenu === 'home') {
+                    c.innerHTML = '' +
+                        '<div class="flex-1 flex flex-col items-center justify-center text-center py-8">' +
+                        '  <div onclick="window.selectMenu(\'tv\')" class="cursor-pointer w-40 h-44 mx-auto bg-gradient-to-b from-navy-800 to-navy-950 border-2 border-gold-500/50 rounded-b-[4rem] rounded-t-2xl shadow-2xl flex flex-col items-center justify-center p-4 mb-6">' +
+                        '    <div class="text-xs tracking-[0.25em] text-gold-400 font-bold mb-1">DIGITAL</div>' +
+                        '    <div class="text-6xl font-black italic text-gold-400">VG</div>' +
+                        '    <div class="mt-2 px-3 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-[10px] font-extrabold text-gold-300 uppercase">Silat Pro</div>' +
+                        '  </div>' +
+                        '  <h1 class="text-4xl sm:text-5xl font-black tracking-[0.1em] text-white mb-2">VG_SILAT <span class="text-gold-400">PRO</span></h1>' +
+                        '  <p class="text-xs sm:text-sm tracking-[0.2em] text-slate-400 uppercase mb-8">Digital Scoring Pencak Silat • Standar IPSI</p>' +
+                        '  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl w-full">' +
+                        '    <button type="button" onclick="window.selectMenu(\'sekretaris\')" class="p-4 rounded-2xl bg-navy-900 border border-slate-800 hover:border-gold-500/50 text-left"><div class="text-sm font-bold text-white">Sekretaris</div><div class="text-[11px] text-slate-400">Tanding & TGR</div></button>' +
+                        '    <button type="button" onclick="window.selectMenu(\'tv\')" class="p-4 rounded-2xl bg-navy-900 border border-slate-800 hover:border-gold-500/50 text-left"><div class="text-sm font-bold text-white">Layar TV</div><div class="text-[11px] text-slate-400">Papan skor live</div></button>' +
+                        '    <button type="button" onclick="window.selectMenu(\'juri\')" class="p-4 rounded-2xl bg-navy-900 border border-slate-800 hover:border-gold-500/50 text-left"><div class="text-sm font-bold text-white">Juri</div><div class="text-[11px] text-slate-400">Sudut Biru / Merah</div></button>' +
+                        '    <button type="button" onclick="window.selectMenu(\'dewan\')" class="p-4 rounded-2xl bg-navy-900 border border-slate-800 hover:border-gold-500/50 text-left"><div class="text-sm font-bold text-white">Dewan / KP</div><div class="text-[11px] text-slate-400">Jatuhan & Pelanggaran</div></button>' +
+                        '  </div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'tv') {
+                    const diff = Math.abs(state.scoreBlue - state.scoreRed);
+                    const v = state.verification || {};
+                    const logoTengah = state.eventLogo ? '<img src="' + state.eventLogo + '" class="w-12 h-12 object-contain rounded-full">' : '<div class="w-12 h-12 rounded-full bg-gold-500/20 border border-gold-500/40 flex items-center justify-center font-black text-gold-400 text-xs">IPSI</div>';
+                    c.innerHTML = '' +
+                        '<div class="flex-1 flex flex-col justify-between bg-navy-900 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl relative">' +
+                        (v.active ? '<div class="absolute inset-0 z-30 flex items-center justify-center bg-black/80 rounded-3xl p-4"><div class="max-w-md w-full rounded-3xl border-2 border-gold-400 bg-navy-900 p-6 text-center"><div class="text-xs font-extrabold text-gold-400 uppercase mb-1">VERIFIKASI ' + v.type + '</div><div class="text-3xl font-black text-white mb-4">' + v.message + '</div><button type="button" onclick="window.clearVerification()" class="px-5 py-2 rounded-xl bg-white/15 text-white text-xs font-bold">Tutup</button></div></div>' : '') +
+                        '  <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center mb-4">' +
+                        '    <div class="md:col-span-5 bg-blue-600 text-white rounded-2xl px-4 py-3"><div class="text-xl font-black uppercase truncate">' + state.blueName + '</div><div class="text-[11px] font-bold opacity-90 uppercase truncate">' + state.blueContingent + '</div></div>' +
+                        '    <div class="md:col-span-1 flex justify-center">' + logoTengah + '</div>' +
+                        '    <div class="md:col-span-5 bg-red-600 text-white rounded-2xl px-4 py-3 text-right"><div class="text-xl font-black uppercase truncate">' + state.redName + '</div><div class="text-[11px] font-bold opacity-90 uppercase truncate">' + state.redContingent + '</div></div>' +
+                        '  </div>' +
+                        '  <div class="grid grid-cols-3 gap-3 items-center bg-navy-950 border border-slate-800 rounded-2xl px-4 py-3 mb-4">' +
+                        '    <div><div class="text-[10px] font-bold text-slate-400 uppercase">' + state.eventName + '</div><div class="text-xs font-black text-white uppercase">' + state.matchClass + '</div></div>' +
+                        '    <div class="text-center"><span class="px-4 py-1.5 rounded-xl bg-gold-500/20 border border-gold-500/40 text-gold-400 font-black text-sm">PARTAI #' + state.matchNumber + '</span></div>' +
+                        '    <div class="text-right"><div id="tvTimer" class="text-3xl sm:text-4xl font-black text-white tabular-nums">' + formatTime(state.timerSeconds) + '</div></div>' +
+                        '  </div>' +
+                        '  <div class="flex-1 grid grid-cols-1 md:grid-cols-11 gap-4 items-stretch">' +
+                        '    <div class="md:col-span-5 flex flex-col justify-between bg-blue-600 rounded-3xl p-6 text-white"><div class="text-xs font-extrabold uppercase">SUDUT BIRU</div><div class="text-center text-8xl sm:text-[9rem] font-black leading-none tabular-nums my-4">' + state.scoreBlue + '</div><div class="flex justify-between text-xs font-bold bg-black/20 rounded-xl px-4 py-2"><span>JATUHAN: ' + state.dropBlue + '</span><span>' + state.selectedArena + '</span></div></div>' +
+                        '    <div class="md:col-span-1 flex md:flex-col items-center justify-center gap-3">' +
+                        '      <div class="text-[10px] font-extrabold text-slate-400">ROUND</div>' +
+                        [1,2,3].map(function(r){ return '<div class="w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm border ' + (state.round===r?'bg-gold-400 text-navy-950 border-gold-400':'bg-navy-950 text-slate-400 border-slate-800') + '">' + (r===1?'I':r===2?'II':'III') + '</div>'; }).join('') +
+                        '      <div class="w-12 h-12 rounded-full bg-navy-950 border-2 border-gold-400 flex flex-col items-center justify-center"><span class="text-sm font-black text-white leading-none">' + diff + '</span><span class="text-[8px] font-bold text-slate-400">DIFF</span></div>' +
+                        '    </div>' +
+                        '    <div class="md:col-span-5 flex flex-col justify-between bg-red-600 rounded-3xl p-6 text-white"><div class="text-xs font-extrabold uppercase text-right">SUDUT MERAH</div><div class="text-center text-8xl sm:text-[9rem] font-black leading-none tabular-nums my-4">' + state.scoreRed + '</div><div class="flex justify-between text-xs font-bold bg-black/20 rounded-xl px-4 py-2"><span>' + state.selectedArena + '</span><span>JATUHAN: ' + state.dropRed + '</span></div></div>' +
+                        '  </div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'dewan') {
+                    const v = state.verification || {};
+                    c.innerHTML = '' +
+                        '<div class="flex flex-col gap-5 max-w-5xl mx-auto w-full">' +
+                        '  <div class="flex flex-wrap items-center justify-between gap-3">' +
+                        '    <div><h2 class="text-xl font-bold text-white">Panel Dewan / KP</h2><p class="text-xs text-slate-400">Partai #' + state.matchNumber + ' • ' + state.selectedArena + '</p></div>' +
+                        '    <button type="button" onclick="window.completeAndNextMatch()" class="px-4 py-2 rounded-xl bg-emerald-500 text-navy-950 font-extrabold text-xs">Selesai & Lanjut Partai</button>' +
+                        '  </div>' +
+                        '  <div class="bg-navy-900 border border-gold-500/40 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">' +
+                        '    <div class="text-xs font-extrabold text-gold-400 uppercase">Verifikasi Voting 3 Juri</div>' +
+                        '    <div class="flex flex-wrap gap-2">' +
+                        '      <button type="button" onclick="window.requestJudgeVerification(\'JATUHAN\')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Minta Voting: Jatuhan</button>' +
+                        '      <button type="button" onclick="window.requestJudgeVerification(\'PELANGGARAN\')" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">Minta Voting: Pelanggaran</button>' +
+                        (v.active ? '<button type="button" onclick="window.clearVerification()" class="px-3.5 py-2 rounded-xl bg-navy-800 border border-slate-700 text-slate-200 text-xs font-bold">Tutup</button>' : '') +
+                        '    </div>' +
+                        '  </div>' +
+                        '  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+                        '    <div class="bg-navy-900 border-2 border-blue-500/50 rounded-3xl p-5 flex flex-col gap-3">' +
+                        '      <div class="flex justify-between border-b border-slate-800 pb-3"><div><div class="text-[10px] font-extrabold text-blue-400">BIRU</div><div class="text-lg font-black text-white">' + state.blueName + '</div></div><div class="text-4xl font-black text-blue-400">' + state.scoreBlue + '</div></div>' +
+                        '      <div class="grid grid-cols-2 gap-2"><button type="button" onclick="window.addDrop(\'blue\', 1)" class="py-3 rounded-xl bg-blue-600 text-white font-black text-xs">JATUHAN (+3)</button><button type="button" onclick="window.addDrop(\'blue\', -1)" class="py-3 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 font-bold text-xs">BATAL (-3)</button></div>' +
+                        '      <div class="grid grid-cols-3 gap-2">' +
+                        '        <button type="button" onclick="window.addPenalty(\'blue\', 0, \'Binaan\')" class="py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">Binaan</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'blue\', 1, \'Teguran 1\')" class="py-2 rounded-xl bg-orange-500/20 text-orange-300 font-bold text-xs">T1 (-1)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'blue\', 2, \'Teguran 2\')" class="py-2 rounded-xl bg-orange-600/25 text-orange-200 font-bold text-xs">T2 (-2)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'blue\', 5, \'Peringatan 1\')" class="py-2 rounded-xl bg-red-600/25 text-red-300 font-bold text-xs">P1 (-5)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'blue\', 10, \'Peringatan 2\')" class="py-2 rounded-xl bg-red-600/35 text-red-200 font-bold text-xs">P2 (-10)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'blue\', 0, \'Peringatan 3 / DQ\')" class="py-2 rounded-xl bg-red-700 text-white font-black text-xs">P3 / DQ</button>' +
+                        '      </div>' +
+                        '    </div>' +
+                        '    <div class="bg-navy-900 border-2 border-red-500/50 rounded-3xl p-5 flex flex-col gap-3">' +
+                        '      <div class="flex justify-between border-b border-slate-800 pb-3"><div><div class="text-[10px] font-extrabold text-red-400">MERAH</div><div class="text-lg font-black text-white">' + state.redName + '</div></div><div class="text-4xl font-black text-red-400">' + state.scoreRed + '</div></div>' +
+                        '      <div class="grid grid-cols-2 gap-2"><button type="button" onclick="window.addDrop(\'red\', 1)" class="py-3 rounded-xl bg-red-600 text-white font-black text-xs">JATUHAN (+3)</button><button type="button" onclick="window.addDrop(\'red\', -1)" class="py-3 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 font-bold text-xs">BATAL (-3)</button></div>' +
+                        '      <div class="grid grid-cols-3 gap-2">' +
+                        '        <button type="button" onclick="window.addPenalty(\'red\', 0, \'Binaan\')" class="py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold text-xs">Binaan</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'red\', 1, \'Teguran 1\')" class="py-2 rounded-xl bg-orange-500/20 text-orange-300 font-bold text-xs">T1 (-1)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'red\', 2, \'Teguran 2\')" class="py-2 rounded-xl bg-orange-600/25 text-orange-200 font-bold text-xs">T2 (-2)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'red\', 5, \'Peringatan 1\')" class="py-2 rounded-xl bg-red-600/25 text-red-300 font-bold text-xs">P1 (-5)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'red\', 10, \'Peringatan 2\')" class="py-2 rounded-xl bg-red-600/35 text-red-200 font-bold text-xs">P2 (-10)</button>' +
+                        '        <button type="button" onclick="window.addPenalty(\'red\', 0, \'Peringatan 3 / DQ\')" class="py-2 rounded-xl bg-red-700 text-white font-black text-xs">P3 / DQ</button>' +
+                        '      </div>' +
+                        '    </div>' +
+                        '  </div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'juri') {
+                    const v = state.verification || {};
+                    const jKey = 'j' + state.selectedTandingJudge;
+                    const myVote = v.votes ? v.votes[jKey] : null;
+                    c.innerHTML = '' +
+                        '<div class="flex flex-col gap-5 max-w-4xl mx-auto w-full">' +
+                        (v.active && v.votingOpen ? '<div class="bg-navy-900 border-2 border-gold-400 rounded-3xl p-5 text-center space-y-3"><div class="text-xs font-extrabold text-gold-400 uppercase">VERIFIKASI ' + v.type + '</div><div class="grid grid-cols-3 gap-3"><button type="button" onclick="window.submitJudgeVote(\'BIRU\')" class="py-4 rounded-2xl bg-blue-600 text-white font-black text-sm ' + (myVote==='BIRU'?'ring-2 ring-white':'') + '">SAH BIRU</button><button type="button" onclick="window.submitJudgeVote(\'INVALID\')" class="py-4 rounded-2xl bg-amber-600 text-white font-black text-sm ' + (myVote==='INVALID'?'ring-2 ring-white':'') + '">TIDAK SAH</button><button type="button" onclick="window.submitJudgeVote(\'MERAH\')" class="py-4 rounded-2xl bg-red-600 text-white font-black text-sm ' + (myVote==='MERAH'?'ring-2 ring-white':'') + '">SAH MERAH</button></div></div>' : '') +
+                        '  <div class="flex flex-wrap items-center justify-between gap-3">' +
+                        '    <div><h2 class="text-xl font-bold text-white">Panel Juri Tanding (Juri ' + state.selectedTandingJudge + ')</h2><p class="text-xs text-slate-400">Partai #' + state.matchNumber + ' • Babak ' + state.round + '</p></div>' +
+                        '    <div class="flex gap-1.5 bg-navy-950 p-1 rounded-xl border border-slate-800">' +
+                        [1,2,3].map(function(j){ return '<button type="button" onclick="window.state.selectedTandingJudge=' + j + ';window.renderContent();" class="px-4 py-1.5 rounded-lg text-xs font-extrabold ' + (state.selectedTandingJudge===j?'bg-gold-400 text-navy-950':'text-slate-300') + '">JURI ' + j + '</button>'; }).join('') +
+                        '    </div>' +
+                        '  </div>' +
+                        '  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+                        '    <div class="bg-navy-900 border-2 border-blue-500/50 rounded-3xl p-5 flex flex-col gap-4">' +
+                        '      <div class="flex justify-between border-b border-slate-800 pb-3"><div><div class="text-[10px] font-extrabold text-blue-400">BIRU</div><div class="text-lg font-black text-white">' + state.blueName + '</div></div><div class="text-4xl font-black text-blue-400">' + state.scoreBlue + '</div></div>' +
+                        '      <button type="button" onclick="window.addScore(\'blue\', 1)" class="w-full py-7 rounded-2xl bg-blue-600 active:scale-95 text-white font-black text-2xl shadow-lg">PUKULAN (+1)</button>' +
+                        '      <button type="button" onclick="window.addScore(\'blue\', 2)" class="w-full py-7 rounded-2xl bg-blue-700 active:scale-95 text-white font-black text-2xl shadow-lg border border-blue-400/30">TENDANGAN (+2)</button>' +
+                        '      <button type="button" onclick="window.addScore(\'blue\', -1)" class="py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 text-xs font-bold">Batal / Koreksi (-1)</button>' +
+                        '    </div>' +
+                        '    <div class="bg-navy-900 border-2 border-red-500/50 rounded-3xl p-5 flex flex-col gap-4">' +
+                        '      <div class="flex justify-between border-b border-slate-800 pb-3"><div><div class="text-[10px] font-extrabold text-red-400">MERAH</div><div class="text-lg font-black text-white">' + state.redName + '</div></div><div class="text-4xl font-black text-red-400">' + state.scoreRed + '</div></div>' +
+                        '      <button type="button" onclick="window.addScore(\'red\', 1)" class="w-full py-7 rounded-2xl bg-red-600 active:scale-95 text-white font-black text-2xl shadow-lg">PUKULAN (+1)</button>' +
+                        '      <button type="button" onclick="window.addScore(\'red\', 2)" class="w-full py-7 rounded-2xl bg-red-700 active:scale-95 text-white font-black text-2xl shadow-lg border border-red-400/30">TENDANGAN (+2)</button>' +
+                        '      <button type="button" onclick="window.addScore(\'red\', -1)" class="py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 text-xs font-bold">Batal / Koreksi (-1)</button>' +
+                        '    </div>' +
+                        '  </div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'timer') {
+                    c.innerHTML = '' +
+                        '<div class="flex-1 flex flex-col items-center justify-center gap-6 bg-navy-900 border border-slate-800 rounded-3xl p-8">' +
+                        '  <div class="text-xs font-extrabold tracking-[0.2em] text-gold-400 uppercase">' + state.selectedArena + ' • BABAK ' + state.round + ' • PARTAI #' + state.matchNumber + '</div>' +
+                        '  <div id="tvTimer" class="text-8xl sm:text-9xl font-black text-white tabular-nums">' + formatTime(state.timerSeconds) + '</div>' +
+                        '  <div class="flex flex-wrap gap-3">' +
+                        '    <button type="button" onclick="window.toggleTimer()" class="px-8 py-4 rounded-2xl ' + (state.timerRunning?'bg-amber-500':'bg-emerald-500') + ' text-navy-950 font-black text-lg shadow-xl">' + (state.timerRunning?'PAUSE':'MULAI') + '</button>' +
+                        '    <button type="button" onclick="window.resetTimer()" class="px-6 py-4 rounded-2xl bg-navy-800 border border-slate-700 text-slate-200 font-bold text-lg">RESET</button>' +
+                        '    <button type="button" onclick="window.nextRound()" class="px-6 py-4 rounded-2xl bg-gold-500 text-navy-950 font-black text-lg">BABAK +1</button>' +
+                        '  </div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'sekretaris') {
+                    c.innerHTML = '' +
+                        '<div class="flex flex-col gap-5">' +
+                        '  <div class="flex flex-wrap items-center justify-between gap-3">' +
+                        '    <div><h2 class="text-xl font-bold text-white">Sekretaris Terpadu</h2><p class="text-xs text-slate-400">Event, Jadwal & Peserta Tanding/TGR</p></div>' +
+                        '    <div class="flex gap-2 bg-navy-950 p-1 rounded-xl border border-slate-800">' +
+                        '      <button type="button" onclick="window.state.sekretarisTab=\'tanding\';window.renderContent();" class="px-4 py-1.5 rounded-lg text-xs font-extrabold ' + (state.sekretarisTab==='tanding'?'bg-gold-400 text-navy-950':'text-slate-300') + '">Tanding</button>' +
+                        '      <button type="button" onclick="window.state.sekretarisTab=\'tgr\';window.renderContent();" class="px-4 py-1.5 rounded-lg text-xs font-extrabold ' + (state.sekretarisTab==='tgr'?'bg-gold-400 text-navy-950':'text-slate-300') + '">Seni TGR</button>' +
+                        '    </div>' +
+                        '  </div>' +
+                        '  <form onsubmit="window.handleUpdateEventInfo(event)" class="bg-navy-900 border border-slate-800 rounded-3xl p-5 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">' +
+                        '    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Event</label><input id="inputEventName" type="text" value="' + state.eventName + '" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold"></div>' +
+                        '    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Sub-Judul</label><input id="inputEventSubtitle" type="text" value="' + state.eventSubtitle + '" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold"></div>' +
+                        '    <button type="submit" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold text-xs">Simpan Event</button>' +
+                        '  </form>' +
+                        (state.sekretarisTab === 'tanding' ? (
+                            '<form onsubmit="window.handleAddMatch(event)" class="bg-navy-900 border border-slate-800 rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">' +
+                            '  <div><label class="block text-[10px] text-slate-400 uppercase mb-1">No</label><input id="inputMatchNo" type="number" value="' + (state.matches.length+1) + '" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></div>' +
+                            '  <div><label class="block text-[10px] text-slate-400 uppercase mb-1">Kelas</label><input id="inputMatchClass" type="text" value="KELAS A DEWASA" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></div>' +
+                            '  <div><label class="block text-[10px] text-slate-400 uppercase mb-1">Babak</label><select id="inputMatchPhase" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"><option>PENYISIHAN</option><option>SEMI FINAL</option><option>FINAL</option></select></div>' +
+                            '  <button type="submit" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold text-xs">+ Tambah Partai</button>' +
+                            '  <div><label class="block text-[10px] text-blue-400 uppercase mb-1">Nama Biru</label><input id="inputBlueName" type="text" placeholder="NAMA BIRU" required class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></div>' +
+                            '  <div><label class="block text-[10px] text-blue-400 uppercase mb-1">Kontingen Biru</label><input id="inputBlueContingent" type="text" placeholder="KONTINGEN" required class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></div>' +
+                            '  <div><label class="block text-[10px] text-red-400 uppercase mb-1">Nama Merah</label><input id="inputRedName" type="text" placeholder="NAMA MERAH" required class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></div>' +
+                            '  <div><label class="block text-[10px] text-red-400 uppercase mb-1">Kontingen Merah</label><input id="inputRedContingent" type="text" placeholder="KONTINGEN" required class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></div>' +
+                            '</form>' +
+                            '<div class="bg-navy-900 border border-slate-800 rounded-3xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-navy-950 text-slate-400 uppercase border-b border-slate-800"><tr><th class="px-4 py-3">#</th><th class="px-4 py-3">Biru</th><th class="px-4 py-3">Merah</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-800">' +
+                            state.matches.map(function(m,i){ return '<tr><td class="px-4 py-3 font-black text-white">#' + m.no + '</td><td class="px-4 py-3 text-blue-400 font-bold">' + m.blueName + '</td><td class="px-4 py-3 text-red-400 font-bold">' + m.redName + '</td><td class="px-4 py-3 text-slate-300">' + (m.status||'Menunggu') + '</td><td class="px-4 py-3 text-right"><button type="button" onclick="window.activateMatch(' + i + ')" class="px-3 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">Aktifkan</button></td></tr>'; }).join('') +
+                            '</tbody></table></div>'
+                        ) : (
+                            '<form onsubmit="window.handleAddTgrParticipant(event)" class="bg-navy-900 border border-slate-800 rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">' +
+                            '  <select id="tgrInputKat" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"><option>TUNGGAL</option><option>GANDA</option><option>REGU</option></select>' +
+                            '  <input id="tgrInputNama" type="text" placeholder="NAMA PESERTA" required class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs">' +
+                            '  <input id="tgrInputKontingen" type="text" placeholder="KONTINGEN" required class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs">' +
+                            '  <button type="submit" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold text-xs">+ Tambah TGR</button>' +
+                            '</form>' +
+                            '<div class="bg-navy-900 border border-slate-800 rounded-3xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-navy-950 text-slate-400 uppercase border-b border-slate-800"><tr><th class="px-4 py-3">#</th><th class="px-4 py-3">Peserta</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-800">' +
+                            state.tgrParticipants.map(function(p,i){ return '<tr><td class="px-4 py-3 font-black text-white">#' + p.noUndian + '</td><td class="px-4 py-3 text-white font-bold">' + p.nama + '</td><td class="px-4 py-3 text-slate-300">' + p.kategori + '</td><td class="px-4 py-3 text-right"><button type="button" onclick="window.selectTgrParticipant(' + i + ')" class="px-3 py-1 rounded-lg bg-gold-500 text-navy-950 font-bold text-xs">Muat</button></td></tr>'; }).join('') +
+                            '</tbody></table></div>'
+                        )) +
+                        '</div>';
+                } else if (state.activeMenu === 'tgr_juri') {
+                    const p = state.tgrParticipants[state.tgrActiveParticipantIdx] || state.tgrParticipants[0];
+                    const j = p.judges[state.tgrSelectedJudge];
+                    const score = (9.90 - (j.wrong * 0.01) + j.stamina).toFixed(2);
+                    c.innerHTML = '' +
+                        '<div class="flex flex-col gap-5 max-w-2xl mx-auto w-full">' +
+                        '  <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-xl font-bold text-white">Panel 6 Juri TGR</h2><p class="text-xs text-slate-400">' + p.nama + ' (' + p.kontingen + ')</p></div>' +
+                        '  <div class="flex gap-1">' + [0,1,2,3,4,5].map(function(i){ return '<button type="button" onclick="window.selectTgrJudge(' + i + ')" class="px-3 py-1.5 rounded-lg text-xs font-bold ' + (state.tgrSelectedJudge===i?'bg-gold-400 text-navy-950':'bg-navy-800 text-slate-300') + '">J' + (i+1) + '</button>'; }).join('') + '</div></div>' +
+                        '  <div class="bg-navy-900 border border-gold-500/40 rounded-3xl p-6 text-center space-y-5">' +
+                        '    <div class="text-6xl font-black text-gold-400">' + score + '</div>' +
+                        '    <div class="grid grid-cols-2 gap-3"><button type="button" onclick="window.updateTgrWrong(1)" class="py-6 rounded-2xl bg-red-600 text-white font-black text-lg">SALAH (-0.01)</button><button type="button" onclick="window.updateTgrWrong(-1)" class="py-6 rounded-2xl bg-navy-800 border border-slate-700 text-slate-200 font-bold text-lg">BATAL SALAH</button></div>' +
+                        '    <div class="flex flex-wrap justify-center gap-2">' + [0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.10].map(function(v){ return '<button type="button" onclick="window.setTgrStamina(' + v + ')" class="px-3 py-2 rounded-xl text-xs font-bold ' + (j.stamina===v?'bg-emerald-500 text-navy-950':'bg-navy-800 text-slate-300') + '">+' + v.toFixed(2) + '</button>'; }).join('') + '</div>' +
+                        '    <button type="button" onclick="window.resetTgrJudge()" class="px-4 py-2 rounded-xl bg-navy-800 border border-slate-700 text-xs font-bold text-slate-300">Reset Nilai Juri ' + (state.tgrSelectedJudge+1) + '</button>' +
+                        '  </div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'tgr_tv') {
+                    const activeP = state.tgrParticipants[state.tgrActiveParticipantIdx] || state.tgrParticipants[0];
+                    const calc = calculateTgrStats(activeP);
+                    c.innerHTML = '' +
+                        '<div class="flex-1 flex flex-col justify-between bg-navy-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">' +
+                        '  <div class="border-b border-slate-800 pb-4"><div class="text-xs font-extrabold text-gold-400 uppercase">' + state.selectedArena + ' • ' + activeP.kategori + '</div><div class="text-3xl font-black text-white uppercase">' + activeP.nama + '</div><div class="text-sm text-slate-400 uppercase">' + activeP.kontingen + '</div></div>' +
+                        '  <div class="my-8 text-center"><div class="text-xs font-extrabold text-gold-400 uppercase mb-2">Total Nilai Akhir</div><div class="text-7xl sm:text-8xl font-black text-white tabular-nums">' + calc.finalScore.toFixed(3) + '</div><div class="mt-4 flex justify-center gap-4 text-sm font-bold"><span class="px-4 py-1.5 rounded-full bg-blue-500/15 text-blue-300">MEDIAN: ' + calc.median.toFixed(3) + '</span><span class="px-4 py-1.5 rounded-full bg-red-500/15 text-red-300">PENALTI: -' + activeP.penalty.toFixed(2) + '</span></div></div>' +
+                        '  <div class="grid grid-cols-3 lg:grid-cols-6 gap-3">' + calc.scores.map(function(sc,i){ return '<div class="bg-navy-950 border border-slate-800 rounded-2xl p-4 text-center"><div class="text-[11px] font-bold text-slate-400">JURI ' + (i+1) + '</div><div class="text-2xl font-black text-gold-400">' + sc.toFixed(2) + '</div></div>'; }).join('') + '</div>' +
+                        '</div>';
+                } else if (state.activeMenu === 'monitor') {
+                    const logs = state.auditLogs || [];
+                    c.innerHTML = '' +
+                        '<div class="flex flex-col gap-5">' +
+                        '  <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-xl font-bold text-white">Monitor Gelanggang</h2><p class="text-xs text-slate-400">' + state.selectedArena + '</p></div>' +
+                        '  <div class="flex gap-2"><button type="button" onclick="window.exportAuditLogs()" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">Salin Log</button><button type="button" onclick="window.clearAuditLogs()" class="px-3.5 py-2 rounded-xl bg-navy-800 border border-slate-700 text-slate-300 text-xs font-bold">Bersihkan</button></div></div>' +
+                        '  <div class="bg-navy-900 border border-slate-800 rounded-3xl overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-navy-950 text-slate-400 uppercase border-b border-slate-800"><tr><th class="px-4 py-2">Waktu</th><th class="px-4 py-2">Peran</th><th class="px-4 py-2">Sudut</th><th class="px-4 py-2">Aktivitas</th></tr></thead><tbody class="divide-y divide-slate-800">' +
+                        logs.slice(0,50).map(function(l){ return '<tr><td class="px-4 py-2 font-mono text-slate-400">' + l.time + '</td><td class="px-4 py-2 font-bold text-white">' + l.actor + '</td><td class="px-4 py-2">' + l.corner + '</td><td class="px-4 py-2 text-slate-300">' + l.action + '</td></tr>'; }).join('') +
+                        '</tbody></table></div></div>';
+                } else {
+                    c.innerHTML = '<div class="flex-1 flex flex-col items-center justify-center text-center bg-navy-900 border border-slate-800 rounded-3xl p-8"><h2 class="text-2xl font-bold text-white mb-2">Video Assistant Referee (VAR)</h2><p class="text-sm text-slate-400">Tinjau ulang rekaman pertandingan dan verifikasi keputusan dewan juri.</p></div>';
+                }
+                safeIcons();
+            };
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const urlArena = params.get('arena');
+                const urlRole = params.get('role');
+                if (urlArena) state.selectedArena = urlArena;
+                window.toggleSidebar(window.innerWidth >= 1024);
+                window.selectMenu(urlRole || 'home');
+                startRtdbListener();
+            } catch (e) {
+                window.renderContent();
+            }
+        })();
+    </script>
+</body>
+</html>
+```
